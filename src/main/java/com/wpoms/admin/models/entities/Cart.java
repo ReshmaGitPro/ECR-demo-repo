@@ -1,6 +1,5 @@
 package com.wpoms.admin.models.entities;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,7 +15,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Cart {
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -83,6 +83,9 @@ public class VendorCartService implements IVendorCartService {
                     Math.round(product.getPrice() * newQuantity * 100.0) / 100.0);
             cartItemInfo.setPrice(product.getPrice());
             cartItemInfo.setProductName(product.getProductName());
+            cartItemInfo.setPrice(product.getPrice());
+            
+
 
             AddToCartResponse response = new AddToCartResponse();
             response.setMessage("Cart quantity updated");
@@ -160,6 +163,7 @@ public class VendorCartService implements IVendorCartService {
         response.setCartId(cart.getCartId());
         response.setItems(itemDetails);
         response.setTotalAmount(Math.round(totalAmount * 100.0) / 100.0);
+
 
         return response;
     }
