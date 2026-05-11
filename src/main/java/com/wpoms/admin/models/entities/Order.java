@@ -42,4 +42,10 @@ public class Order {
 
     @Column(name = "reason")
     private String reason;
+
+    @Column(name = "shipping_address")
+    private String shippingAddress;
+
+    @Column(name =  "location")
+    private String location;
 }

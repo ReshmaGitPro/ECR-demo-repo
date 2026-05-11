@@ -84,8 +84,6 @@ public class VendorCartService implements IVendorCartService {
             cartItemInfo.setPrice(product.getPrice());
             cartItemInfo.setProductName(product.getProductName());
             cartItemInfo.setPrice(product.getPrice());
-            
-
 
             AddToCartResponse response = new AddToCartResponse();
             response.setMessage("Cart quantity updated");
@@ -132,6 +130,15 @@ public class VendorCartService implements IVendorCartService {
                 .orElseThrow(() -> new RuntimeException("Cart not found for vendor"));
 
         List<CartItem> cartItems = cartItemRepository.findByCartId(cart.getCartId());
+        if (cartItems.isEmpty()) {
+
+            ViewCartResponse response = new ViewCartResponse();
+            response.setCartId(cart.getCartId());
+
+            response.setMessage("Cart is empty");
+
+            return response;
+        }
 
         List<CartItemDetail> itemDetails = new ArrayList<>();
         double totalAmount = 0;
@@ -163,7 +170,6 @@ public class VendorCartService implements IVendorCartService {
         response.setCartId(cart.getCartId());
         response.setItems(itemDetails);
         response.setTotalAmount(Math.round(totalAmount * 100.0) / 100.0);
-
 
         return response;
     }
