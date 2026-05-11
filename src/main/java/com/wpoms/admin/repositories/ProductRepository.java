@@ -28,14 +28,17 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
                      WHERE p.is_active = true
                      AND (:category IS NULL OR p.category = :category)
                      AND (:warrantyType IS NULL OR p.warranty_type = :warrantyType)
-                     AND (:price IS NULL OR p.price = :price)
+                     AND (:minPrice IS NULL OR p.price >= :minPrice)
+                     AND (:maxPrice IS NULL OR p.price <= :maxPrice)
                      AND (:productName IS NULL OR p.product_name ILIKE CONCAT('%', :productName, '%'))
                      AND (:manufacturerName IS NULL OR m.company_name ILIKE CONCAT('%', :manufacturerName, '%'))
                      """, nativeQuery = true)
        List<Product> findVendorProducts(
                      @Param("category") String category,
                      @Param("warrantyType") String warrantyType,
-                     @Param("price") Double price,
+                     @Param("minPrice") Double minPrice,
+                     @Param("maxPrice") Double maxPrice,
                      @Param("productName") String productName,
                      @Param("manufacturerName") String manufacturerName);
+
 }

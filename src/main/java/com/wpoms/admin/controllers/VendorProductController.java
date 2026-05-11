@@ -24,10 +24,12 @@ public class VendorProductController {
     public List<ProductResponse> getVendorProducts(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String warrantyType,
-            @RequestParam(required = false) Double price,
+            @RequestParam(required = false) Double minPrice,   
+            @RequestParam(required = false) Double maxPrice,
+            
             @RequestParam(required = false) String productName,
             @RequestParam(required = false) String manufacturerName) {
-        return productService.getVendorProducts(category, warrantyType, price, productName, manufacturerName);
+        return productService.getVendorProducts(category, warrantyType, minPrice,maxPrice, productName, manufacturerName);
     }
 
 }

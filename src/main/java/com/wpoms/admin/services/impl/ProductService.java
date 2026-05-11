@@ -111,12 +111,9 @@ public class ProductService implements IProductService {
             response.setManufacturerId(product.getManufacturerId());
             response.setStockQuantity(product.getStockQuantity());
             response.setIsActive(product.isActive());
-            
-            
 
-          
-        return response;
-           
+            return response;
+
         }).collect(Collectors.toList());
     }
 
@@ -225,11 +222,16 @@ public class ProductService implements IProductService {
 
     // ========== 6. GET VENDOR PRODUCTS (ACTIVE ONLY, WITH FILTERS) ==========
     @Override
-    public List<ProductResponse> getVendorProducts(String category, String warrantyType, Double price,
+    public List<ProductResponse> getVendorProducts(String category, String warrantyType, Double minPrice,
+            Double maxPrice,
             String productName, String manufacturerName) {
         // Get active products matching filters
-        List<Product> products = productRepository.findVendorProducts(category, warrantyType, price, productName,
+        List<Product> products = productRepository.findVendorProducts(category, warrantyType, minPrice, maxPrice,
+                productName,
                 manufacturerName);
+        if (products.isEmpty()) {
+            throw new RuntimeException("No matching products");
+        }
 
         // Convert to response list
         return products.stream().map(product -> {

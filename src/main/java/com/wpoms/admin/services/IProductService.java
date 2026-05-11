@@ -23,5 +23,5 @@ public interface IProductService {
     ProductResponse deleteProduct(int productId, int manufacturerId);
 
     // Get all vendor products with optional filters (active only)
-    List<ProductResponse> getVendorProducts(String category, String warrantyType, Double price, String productName,String manufacturerName);
+    List<ProductResponse> getVendorProducts(String category, String warrantyType,Double minPrice, Double maxPrice, String productName,String manufacturerName);
 }
