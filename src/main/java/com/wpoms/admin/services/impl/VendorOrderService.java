@@ -39,10 +39,22 @@ public class VendorOrderService implements IVendorOrderService {
     @Autowired
     private ManufacturerMasterRepository manufacturerRepository;
 
+    @Autowired
+    private VendorMasterRepository vendorMasterRepository;
+
     // ========================= PLACE ORDER =========================
     @Override
     @Transactional
-    public PlaceOrderResponse placeOrder(int vendorId , PlaceOrderPayload placeOrderPayload) {
+    public PlaceOrderResponse placeOrder(int vendorId,PlaceOrderPayload placeOrderPayload) {
+
+        // 0. validate the vendorname.
+        VendorMaster vendor = vendorMasterRepository.findByVendorId(vendorId)
+                .orElseThrow(() -> new RuntimeException("Vendor not found"));
+
+        if (!vendor.getVendorName().toLowerCase().trim()
+                .equals(placeOrderPayload.getVendorName().toLowerCase().trim())) {
+            throw new RuntimeException("Vendor name does not match");
+        }
 
         // 1. Find vendor's cart
         Cart cart = cartRepository.findByVendorId(vendorId)
