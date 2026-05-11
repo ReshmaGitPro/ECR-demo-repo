@@ -1,6 +1,7 @@
 package com.wpoms.admin.services.impl;
 
 import com.wpoms.admin.models.entities.*;
+import com.wpoms.admin.models.payloads.PlaceOrderPayload;
 import com.wpoms.admin.models.response.*;
 import com.wpoms.admin.models.response.PlaceOrderResponse.OrderSummary;
 import com.wpoms.admin.models.response.VendorOrderDetailResponse.OrderItemDetail;
@@ -41,7 +42,7 @@ public class VendorOrderService implements IVendorOrderService {
     // ========================= PLACE ORDER =========================
     @Override
     @Transactional
-    public PlaceOrderResponse placeOrder(int vendorId) {
+    public PlaceOrderResponse placeOrder(int vendorId , PlaceOrderPayload placeOrderPayload) {
 
         // 1. Find vendor's cart
         Cart cart = cartRepository.findByVendorId(vendorId)
@@ -88,6 +89,8 @@ public class VendorOrderService implements IVendorOrderService {
             order.setOrderDate(LocalDate.now());
             order.setStatus("PENDING");
             order.setTotalAmount(totalAmount);
+            order.setShippingAddress(placeOrderPayload.getAddress());
+            order.setLocation(placeOrderPayload.getLocation());
 
             Order savedOrder = orderRepository.save(order);
 

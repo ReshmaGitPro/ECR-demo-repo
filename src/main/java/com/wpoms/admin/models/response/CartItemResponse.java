@@ -14,5 +14,6 @@ public class CartItemResponse {
     private Integer quantity;
     private float price;
     private double subTotal;
+    private String message;
 
 }
