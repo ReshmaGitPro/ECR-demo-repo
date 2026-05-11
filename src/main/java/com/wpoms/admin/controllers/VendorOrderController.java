@@ -1,10 +1,13 @@
 package com.wpoms.admin.controllers;
 
+import com.wpoms.admin.models.payloads.PlaceOrderPayload;
 import com.wpoms.admin.models.response.CancelOrderResponse;
 import com.wpoms.admin.models.response.PlaceOrderResponse;
 import com.wpoms.admin.models.response.VendorOrderDetailResponse;
 import com.wpoms.admin.models.response.VendorOrderListResponse;
 import com.wpoms.admin.services.IVendorOrderService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,8 +23,9 @@ public class VendorOrderController {
 
     // POST /api/vendor/orders/place
     @PostMapping("/place")
-    public ResponseEntity<PlaceOrderResponse> placeOrder(@RequestParam int vendorId) {
-        PlaceOrderResponse response = vendorOrderService.placeOrder(vendorId);
+    public ResponseEntity<PlaceOrderResponse> placeOrder(@RequestParam int vendorId ,@Valid @RequestBody PlaceOrderPayload placeOrderPayload) {
+
+        PlaceOrderResponse response = vendorOrderService.placeOrder(vendorId, placeOrderPayload);
         return ResponseEntity.ok(response);
     }
 
