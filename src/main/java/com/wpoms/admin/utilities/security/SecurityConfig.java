@@ -41,7 +41,9 @@ public class SecurityConfig {
                                                                 "/api/login",
                                                                 "/api/customer/register-customer",
                                                                 "/api/vendor/register",
-                                                                "/api/admin/register-manufacturer")
+                                                                "/api/admin/register-manufacturer",
+                                                                "/api/products/warranty-types",
+                                                                "/api/products/categories")
                                                 .permitAll()
 
                                                 // ========== SWAGGER UI ENDPOINTS ==========

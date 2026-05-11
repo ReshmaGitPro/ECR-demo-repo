@@ -40,7 +40,7 @@ public class VendorOrderController {
     }
 
     // PUT /api/vendor/orders/cancel/{orderId}
-    @PutMapping("/cancel/{orderId}")
+    @PatchMapping("/cancel/{orderId}")
     public ResponseEntity<CancelOrderResponse> cancelOrder(@PathVariable int orderId) {
         CancelOrderResponse response = vendorOrderService.cancelOrder(orderId);
         return ResponseEntity.ok(response);
