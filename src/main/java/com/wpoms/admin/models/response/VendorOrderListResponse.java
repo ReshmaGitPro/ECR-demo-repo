@@ -1,10 +1,11 @@
 package com.wpoms.admin.models.response;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -18,8 +19,8 @@ public class VendorOrderListResponse {
     public static class VendorOrderSummary {
         private String poNumber;
         private String manufacturer;
-        private String orderDate;
+        private LocalDate orderDate;
         private String status;
-        private String deliveryDate;
+        private LocalDate deliveryDate;
     }
 }
