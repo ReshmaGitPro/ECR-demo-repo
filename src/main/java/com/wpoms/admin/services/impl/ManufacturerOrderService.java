@@ -113,7 +113,7 @@ public class ManufacturerOrderService implements IManufacturerOrderService {
         }
 
         order.setStatus("ACCEPTED");
-        order.setDeliveryDate(LocalDate.parse(payload.getDeliveryDate()));
+        order.setDeliveryDate(payload.getDeliveryDate());
         orderRepository.save(order);
 
         AcceptOrderResponse response = new AcceptOrderResponse();

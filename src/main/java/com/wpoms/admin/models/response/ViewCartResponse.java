@@ -21,6 +21,7 @@ public class ViewCartResponse {
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class CartItemDetail {
         private int cartItemId;
         private int productId;
