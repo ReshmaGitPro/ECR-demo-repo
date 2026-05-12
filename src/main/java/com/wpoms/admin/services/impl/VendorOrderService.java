@@ -45,7 +45,7 @@ public class VendorOrderService implements IVendorOrderService {
     // ========================= PLACE ORDER =========================
     @Override
     @Transactional
-    public PlaceOrderResponse placeOrder(int vendorId,PlaceOrderPayload placeOrderPayload) {
+    public PlaceOrderResponse placeOrder(int vendorId, PlaceOrderPayload placeOrderPayload) {
 
         // 0. validate the vendorname.
         VendorMaster vendor = vendorMasterRepository.findByVendorId(vendorId)
@@ -158,9 +158,9 @@ public class VendorOrderService implements IVendorOrderService {
         List<VendorOrderSummary> orderSummaries = orders.stream().map(order -> {
             VendorOrderSummary summary = new VendorOrderSummary();
             summary.setPoNumber(order.getPoNumber());
-            summary.setOrderDate(order.getOrderDate() != null ? order.getOrderDate().toString() : null);
+            summary.setOrderDate(order.getOrderDate());
             summary.setStatus(order.getStatus());
-            summary.setDeliveryDate(order.getDeliveryDate() != null ? order.getDeliveryDate().toString() : null);
+            summary.setDeliveryDate(order.getDeliveryDate());
 
             // Get manufacturer name
             ManufacturerMaster manufacturer = manufacturerRepository.findById(order.getManufacturerId())
@@ -216,8 +216,8 @@ public class VendorOrderService implements IVendorOrderService {
         response.setPoNumber(order.getPoNumber());
         response.setManufacturer(manufacturer != null ? manufacturer.getCompanyName() : "Unknown");
         response.setStatus(order.getStatus());
-        response.setOrderDate(order.getOrderDate() != null ? order.getOrderDate().toString() : null);
-        response.setDeliveryDate(order.getDeliveryDate() != null ? order.getDeliveryDate().toString() : null);
+        response.setOrderDate(order.getOrderDate());
+        response.setDeliveryDate(order.getDeliveryDate());
         response.setItems(itemDetails);
         response.setTotalAmount(order.getTotalAmount());
 

@@ -1,5 +1,7 @@
 package com.wpoms.admin.models.payloads;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -13,5 +15,5 @@ public class AcceptOrderPayload {
 
     @NotNull(message = "Delivery date is required")
     @Future(message = "Delivery date must be in the future")
-    private String deliveryDate;
+    private LocalDate deliveryDate;
 }
