@@ -43,6 +43,8 @@ public class ManufacturerOrderService implements IManufacturerOrderService {
             summary.setPoNumber(order.getPoNumber());
             summary.setOrderDate(order.getOrderDate() != null ? order.getOrderDate().toString() : null);
             summary.setStatus(order.getStatus());
+            summary.setTotalAmount(order.getTotalAmount());
+            summary.setDeliveryDate(order.getDeliveryDate());
 
             // Get vendor name
             VendorMaster vendor = vendorRepository.findByVendorId(order.getVendorId())
