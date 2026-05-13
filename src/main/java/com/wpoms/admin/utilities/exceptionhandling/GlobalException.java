@@ -26,11 +26,17 @@ public class GlobalException {
                         errors.putIfAbsent(error.getField(), error.getDefaultMessage());
                 }
 
+                // Get first validation message
+                String firstErrorMessage = ex.getBindingResult()
+                                .getFieldErrors()
+                                .get(0)
+                                .getDefaultMessage();
+
                 return new ResponseEntity<>(
                                 Map.of(
                                                 "status", "FAILED",
                                                 "code", 400,
-                                                "message", "Validation failed",
+                                                "message", firstErrorMessage,
                                                 "errors", errors),
                                 HttpStatus.BAD_REQUEST);
         }
