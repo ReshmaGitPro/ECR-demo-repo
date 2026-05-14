@@ -100,6 +100,7 @@ public class ManufacturerOrderService implements IManufacturerOrderService {
         response.setStatus(order.getStatus());
         response.setItems(itemDetails);
         response.setTotalAmount(order.getTotalAmount());
+        response.setReason(order.getReason());
 
         return response;
     }

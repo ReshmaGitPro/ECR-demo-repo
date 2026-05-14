@@ -15,6 +15,7 @@ public class ManufacturerOrderDetailResponse {
     private String status;
     private List<ManufacturerOrderItemDetail> items;
     private double totalAmount;
+    private String reason;
 
     @Data
     @AllArgsConstructor
@@ -24,7 +25,6 @@ public class ManufacturerOrderDetailResponse {
         private int quantity;
         private ProductInfo product;
     }
-    
 
     @Data
     @AllArgsConstructor

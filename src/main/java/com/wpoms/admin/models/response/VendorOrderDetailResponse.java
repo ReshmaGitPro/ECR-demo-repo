@@ -18,6 +18,7 @@ public class VendorOrderDetailResponse {
     private LocalDate deliveryDate;
     private List<OrderItemDetail> items;
     private double totalAmount;
+    private String reason;
 
     @Data
     @AllArgsConstructor

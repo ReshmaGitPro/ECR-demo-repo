@@ -222,6 +222,7 @@ public class VendorOrderService implements IVendorOrderService {
         response.setDeliveryDate(order.getDeliveryDate());
         response.setItems(itemDetails);
         response.setTotalAmount(order.getTotalAmount());
+        response.setReason(order.getReason());
 
         return response;
     }
