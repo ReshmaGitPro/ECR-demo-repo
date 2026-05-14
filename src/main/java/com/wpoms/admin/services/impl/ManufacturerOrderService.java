@@ -13,7 +13,6 @@ import com.wpoms.admin.services.IManufacturerOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -88,6 +87,7 @@ public class ManufacturerOrderService implements IManufacturerOrderService {
                 productInfo.setDescription(product.getDescription());
                 productInfo.setWarrantyType(product.getWarrantyType());
                 productInfo.setManufacturerId(product.getManufacturerId());
+                productInfo.setPrice(product.getPrice());
                 detail.setProduct(productInfo);
             }
 
@@ -99,6 +99,8 @@ public class ManufacturerOrderService implements IManufacturerOrderService {
         response.setVendorName(vendor != null ? vendor.getVendorName() : "Unknown");
         response.setStatus(order.getStatus());
         response.setItems(itemDetails);
+        response.setTotalAmount(order.getTotalAmount());
+        response.setReason(order.getReason());
 
         return response;
     }

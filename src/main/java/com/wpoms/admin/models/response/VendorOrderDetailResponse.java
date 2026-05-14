@@ -18,6 +18,7 @@ public class VendorOrderDetailResponse {
     private LocalDate deliveryDate;
     private List<OrderItemDetail> items;
     private double totalAmount;
+    private String reason;
 
     @Data
     @AllArgsConstructor
@@ -40,5 +41,6 @@ public class VendorOrderDetailResponse {
         private String description;
         private String warrantyType;
         private int manufacturerId;
+        private double price;
     }
 }
