@@ -24,6 +24,7 @@ public class ManufacturerOrderDetailResponse {
         private int quantity;
         private ProductInfo product;
     }
+    
 
     @Data
     @AllArgsConstructor
