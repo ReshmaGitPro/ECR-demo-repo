@@ -22,5 +22,6 @@ public class VendorOrderListResponse {
         private LocalDate orderDate;
         private String status;
         private LocalDate deliveryDate;
+        private double totalAmount;
     }
 }

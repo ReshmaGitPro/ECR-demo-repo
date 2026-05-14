@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RejectOrderPayload {
-
     @NotBlank(message = "Reason is required")
     private String reason;
 }

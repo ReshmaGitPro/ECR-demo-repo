@@ -157,6 +157,19 @@ public class ProductService implements IProductService {
                 .findByProductIdAndManufacturerId(productId, payload.getManufacturerId().intValue())
                 .orElseThrow(() -> new RuntimeException("Product not found with ID: " + productId));
 
+        // CHECK IF ANYTHING CHANGED
+        boolean isSame = product.getProductName().equals(payload.getProductName()) &&
+                product.getCategory().equals(payload.getCategory()) &&
+                product.getPrice() == payload.getPrice() &&
+                product.getWarrantyType().equals(payload.getWarrantyType()) &&
+                product.getDescription().equals(payload.getDescription()) &&
+                product.getStockQuantity() == payload.getStockQuantity() &&
+                product.isActive() == payload.isActive();
+
+        if (isSame) {
+            throw new RuntimeException("No changes detected");
+        }
+
         // Update fields
         product.setProductName(payload.getProductName());
         product.setCategory(payload.getCategory());

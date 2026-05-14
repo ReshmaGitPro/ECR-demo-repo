@@ -10,5 +10,6 @@ import com.wpoms.admin.models.entities.CartItem;
 public interface CartItemRepository extends JpaRepository<CartItem, Integer> {
     List<CartItem> findByCartId(int cartId);
     Optional<CartItem> findByCartIdAndProductId(int cartId, int productId);
+    List<CartItem> findByCartIdAndCartItemIdIn(int cartId, List<Integer> cartItemIds);
     void deleteByCartId(int cartId);
 }

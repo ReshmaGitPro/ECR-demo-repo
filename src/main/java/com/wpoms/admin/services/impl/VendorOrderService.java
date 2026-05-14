@@ -3,7 +3,6 @@ package com.wpoms.admin.services.impl;
 import com.wpoms.admin.models.entities.*;
 import com.wpoms.admin.models.payloads.PlaceOrderPayload;
 import com.wpoms.admin.models.response.*;
-import com.wpoms.admin.models.response.PlaceOrderResponse.OrderSummary;
 import com.wpoms.admin.models.response.VendorOrderDetailResponse.OrderItemDetail;
 import com.wpoms.admin.models.response.VendorOrderDetailResponse.ProductInfo;
 import com.wpoms.admin.models.response.VendorOrderListResponse.VendorOrderSummary;
@@ -46,8 +45,9 @@ public class VendorOrderService implements IVendorOrderService {
     @Override
     @Transactional
     public PlaceOrderResponse placeOrder(int vendorId, PlaceOrderPayload placeOrderPayload) {
+        System.out.println(placeOrderPayload.getCartItemIds());
 
-        // 0. validate the vendorname.
+        // 0. Validate vendor name
         VendorMaster vendor = vendorMasterRepository.findByVendorId(vendorId)
                 .orElseThrow(() -> new RuntimeException("Vendor not found"));
 
@@ -56,96 +56,96 @@ public class VendorOrderService implements IVendorOrderService {
             throw new RuntimeException("Vendor name does not match");
         }
 
+        List<Integer> payloadCartItemIds = placeOrderPayload.getCartItemIds();
+        if (payloadCartItemIds == null || payloadCartItemIds.isEmpty()) {
+            throw new RuntimeException("Cart item IDs are required");
+        }
+
         // 1. Find vendor's cart
         Cart cart = cartRepository.findByVendorId(vendorId)
                 .orElseThrow(() -> new RuntimeException("Cart not found for vendor"));
 
-        // 2. Get cart items
-        List<CartItem> cartItems = cartItemRepository.findByCartId(cart.getCartId());
-        if (cartItems.isEmpty()) {
-            throw new RuntimeException("Cart is empty");
+        // 2. Fetch only the cart items that belong to this vendor's cart AND match the
+        // payload IDs
+        List<CartItem> matchedCartItems = cartItemRepository
+                .findByCartIdAndCartItemIdIn(cart.getCartId(), payloadCartItemIds);
+
+        // Validate: every provided cartItemId must exist in this vendor's cart
+        if (matchedCartItems.size() != payloadCartItemIds.size()) {
+            throw new RuntimeException(
+                    "One or more cart item IDs are invalid or do not belong to this vendor's cart");
         }
 
-        // 3. Group cart items by manufacturer_id (from product)
-        Map<Integer, List<CartItem>> groupedByManufacturer = new HashMap<>();
+        // 3. Ensure all matched items belong to exactly one manufacturer
         Map<Integer, Product> productMap = new HashMap<>();
+        Set<Integer> manufacturerIds = new HashSet<>();
 
-        for (CartItem cartItem : cartItems) {
+        for (CartItem cartItem : matchedCartItems) {
             Product product = productRepository.findById(cartItem.getProductId())
                     .orElseThrow(() -> new RuntimeException("Product not found: " + cartItem.getProductId()));
-            productMap.put(product.getProductId(), product);
-
-            groupedByManufacturer
-                    .computeIfAbsent(product.getManufacturerId(), k -> new ArrayList<>())
-                    .add(cartItem);
+            productMap.put(cartItem.getProductId(), product);
+            manufacturerIds.add(product.getManufacturerId());
         }
 
-        // 4. Create one order per manufacturer
-        List<OrderSummary> orderSummaries = new ArrayList<>();
-
-        for (Map.Entry<Integer, List<CartItem>> entry : groupedByManufacturer.entrySet()) {
-            int manufacturerId = entry.getKey();
-            List<CartItem> items = entry.getValue();
-
-            // Calculate total amount
-            double totalAmount = 0;
-            for (CartItem item : items) {
-                Product product = productMap.get(item.getProductId());
-                totalAmount += product.getPrice() * item.getQuantity();
-            }
-
-            // Create order
-            Order order = new Order();
-            order.setVendorId(vendorId);
-            order.setManufacturerId(manufacturerId);
-            order.setOrderDate(LocalDate.now());
-            order.setStatus("PENDING");
-            order.setTotalAmount(totalAmount);
-            order.setShippingAddress(placeOrderPayload.getAddress());
-            order.setLocation(placeOrderPayload.getLocation());
-
-            Order savedOrder = orderRepository.save(order);
-
-            // Generate PO number
-            savedOrder.setPoNumber("PO-" + String.format("%03d", savedOrder.getOrderId()));
-            orderRepository.save(savedOrder);
-
-            // Create order items
-            for (CartItem cartItem : items) {
-                Product product = productMap.get(cartItem.getProductId());
-
-                OrderItem orderItem = new OrderItem();
-                orderItem.setOrderId(savedOrder.getOrderId());
-                orderItem.setProductId(cartItem.getProductId());
-                orderItem.setQuantity(cartItem.getQuantity());
-                orderItem.setPrice(product.getPrice());
-                orderItem.setSubtotal(product.getPrice() * cartItem.getQuantity());
-
-                orderItemRepository.save(orderItem);
-            }
-
-            // Build order summary for response
-            ManufacturerMaster manufacturer = manufacturerRepository.findById(manufacturerId)
-                    .orElse(null);
-            String manufacturerName = manufacturer != null ? manufacturer.getCompanyName() : "Unknown";
-
-            OrderSummary summary = new OrderSummary();
-            summary.setPoNumber(savedOrder.getPoNumber());
-            summary.setManufacturer(manufacturerName);
-            summary.setStatus("PENDING");
-            summary.setTotalAmount(totalAmount);
-
-            orderSummaries.add(summary);
+        if (manufacturerIds.size() > 1) {
+            throw new RuntimeException(
+                    "All cart items must belong to the same manufacturer to place an order");
         }
 
-        // 5. Clear the cart
-        cartItemRepository.deleteByCartId(cart.getCartId());
+        int manufacturerId = manufacturerIds.iterator().next();
 
-        // 6. Build response
+        // 4. Calculate total amount
+        double totalAmount = 0;
+        for (CartItem item : matchedCartItems) {
+            Product product = productMap.get(item.getProductId());
+            totalAmount += product.getPrice() * item.getQuantity();
+        }
+
+        // 5. Create the order
+        Order order = new Order();
+        order.setVendorId(vendorId);
+        order.setManufacturerId(manufacturerId);
+        order.setOrderDate(LocalDate.now());
+        order.setStatus("PENDING");
+        order.setTotalAmount(totalAmount);
+        order.setShippingAddress(placeOrderPayload.getAddress());
+        order.setLocation(placeOrderPayload.getLocation());
+
+        Order savedOrder = orderRepository.save(order);
+
+        // Generate PO number
+        savedOrder.setPoNumber("PO-" + String.format("%03d", savedOrder.getOrderId()));
+        orderRepository.save(savedOrder);
+
+        // 6. Create order items
+        for (CartItem cartItem : matchedCartItems) {
+            Product product = productMap.get(cartItem.getProductId());
+
+            OrderItem orderItem = new OrderItem();
+            orderItem.setOrderId(savedOrder.getOrderId());
+            orderItem.setProductId(cartItem.getProductId());
+            orderItem.setQuantity(cartItem.getQuantity());
+            orderItem.setPrice(product.getPrice());
+            orderItem.setSubtotal(product.getPrice() * cartItem.getQuantity());
+
+            orderItemRepository.save(orderItem);
+        }
+
+        // 7. Remove only the ordered cart items from the cart
+        for (CartItem cartItem : matchedCartItems) {
+            cartItemRepository.deleteById(cartItem.getCartItemId());
+        }
+
+        // 8. Build response
+        ManufacturerMaster manufacturer = manufacturerRepository.findById(manufacturerId).orElse(null);
+        String manufacturerName = manufacturer != null ? manufacturer.getCompanyName() : "Unknown";
+
         PlaceOrderResponse response = new PlaceOrderResponse();
         response.setMessage("Order placed successfully");
-        response.setOrders(orderSummaries);
-
+        response.setPoNumber(savedOrder.getPoNumber());
+        response.setManufacturer(manufacturerName);
+        response.setStatus("PENDING");
+        response.setTotalAmount(totalAmount);
         return response;
     }
 
@@ -166,6 +166,7 @@ public class VendorOrderService implements IVendorOrderService {
             ManufacturerMaster manufacturer = manufacturerRepository.findById(order.getManufacturerId())
                     .orElse(null);
             summary.setManufacturer(manufacturer != null ? manufacturer.getCompanyName() : "Unknown");
+            summary.setTotalAmount(order.getTotalAmount());
 
             return summary;
         }).collect(Collectors.toList());

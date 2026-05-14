@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -20,5 +21,7 @@ public class ManufacturerOrderListResponse {
         private String vendorName;
         private String orderDate;
         private String status;
+        private double totalAmount;
+        private LocalDate deliveryDate;
     }
 }
