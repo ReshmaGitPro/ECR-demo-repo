@@ -14,6 +14,7 @@ public class ManufacturerOrderDetailResponse {
     private String vendorName;
     private String status;
     private List<ManufacturerOrderItemDetail> items;
+    private double totalAmount;
 
     @Data
     @AllArgsConstructor
@@ -34,5 +35,6 @@ public class ManufacturerOrderDetailResponse {
         private String description;
         private String warrantyType;
         private int manufacturerId;
+        private double price;
     }
 }

@@ -40,5 +40,6 @@ public class VendorOrderDetailResponse {
         private String description;
         private String warrantyType;
         private int manufacturerId;
+        private double price;
     }
 }

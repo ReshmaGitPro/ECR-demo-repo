@@ -207,6 +207,7 @@ public class VendorOrderService implements IVendorOrderService {
                 productInfo.setDescription(product.getDescription());
                 productInfo.setWarrantyType(product.getWarrantyType());
                 productInfo.setManufacturerId(product.getManufacturerId());
+                productInfo.setPrice(product.getPrice());
                 detail.setProduct(productInfo);
             }
 
